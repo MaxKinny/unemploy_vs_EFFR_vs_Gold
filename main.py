@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
-
+import matplotlib.dates as mdates
 # =========================
 # 1. FRED 数据
 # =========================
@@ -195,7 +195,7 @@ def plot_series(ax, df, col, linewidth=1.8):
 # 6. 画图
 # =========================
 
-fig, axes = plt.subplots(4, 1, figsize=(13, 15), sharex=True)
+fig, axes = plt.subplots(4, 1, figsize=(16, 15), sharex=True)
 
 # -------------------------
 # 6.1 失业率
@@ -301,6 +301,26 @@ axes[3].annotate(
     fontsize=9,
 )
 
+# =========================
+# 横坐标年份刻度加密
+# =========================
+
+for ax in axes:
+    # 主刻度：每 2 年一个标签
+    ax.xaxis.set_major_locator(mdates.YearLocator(2))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+
+    # 次刻度：每 1 年一个小刻度
+    ax.xaxis.set_minor_locator(mdates.YearLocator(1))
+
+    ax.tick_params(axis="x", which="major", labelsize=8)
+    ax.tick_params(axis="x", which="minor", length=3)
+
+# 只显示最下面一幅图的横坐标标签，因为 sharex=True
+axes[-1].tick_params(axis="x", rotation=45)
+
+for label in axes[-1].get_xticklabels():
+    label.set_horizontalalignment("right")
 
 # =========================
 # 8. 保存图像和数据
